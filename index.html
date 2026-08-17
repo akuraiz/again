@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111418">
+  <meta name="description" content="Again is an offline-first recurring life-task tracker for chores, renewals and maintenance.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Again">
+  <title>Again — recurring life tasks</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand-lockup" aria-label="Again home">
+        <div class="brand-mark" aria-hidden="true">↻</div>
+        <div>
+          <div class="brand-name">Again</div>
+          <div class="brand-tagline">Keep life on repeat.</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <button class="nav-item active" type="button" data-screen-target="today" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">☀</span><span>Today</span>
+        </button>
+        <button class="nav-item" type="button" data-screen-target="loops">
+          <span class="nav-icon" aria-hidden="true">↻</span><span>Loops</span>
+        </button>
+        <button class="nav-item" type="button" data-screen-target="history">
+          <span class="nav-icon" aria-hidden="true">✓</span><span>History</span>
+        </button>
+        <button class="nav-item" type="button" data-screen-target="settings">
+          <span class="nav-icon" aria-hidden="true">⚙</span><span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="offline-pill" id="offlinePill" aria-live="polite">Saved on this device</div>
+        <span>Built by rksaa</span>
+      </div>
+    </aside>
+
+    <main class="main-content" id="mainContent">
+      <section class="screen active" id="screen-today" data-screen="today" aria-labelledby="todayTitle">
+        <header class="page-header">
+          <div class="title-group">
+            <p class="eyebrow" id="todayDateLabel"></p>
+            <h1 id="todayTitle">Today</h1>
+            <p class="page-subtitle" id="todaySummary">Your next small things, in order.</p>
+          </div>
+          <button class="button button-primary desktop-header-action" type="button" data-add-loop>
+            <span aria-hidden="true">＋</span> Add loop
+          </button>
+        </header>
+
+        <div class="mobile-primary-action">
+          <button class="button button-primary button-block" type="button" data-add-loop>
+            <span aria-hidden="true">＋</span> Add loop
+          </button>
+        </div>
+
+        <section class="content-section" aria-labelledby="dueHeading">
+          <div class="section-heading-row">
+            <div>
+              <h2 id="dueHeading">Needs attention</h2>
+              <p class="section-note" id="dueCountLabel">Due and overdue</p>
+            </div>
+          </div>
+          <div class="task-list" id="todayDueList"></div>
+        </section>
+
+        <section class="content-section" aria-labelledby="upcomingHeading">
+          <div class="section-heading-row">
+            <div>
+              <h2 id="upcomingHeading">Coming up</h2>
+              <p class="section-note">Next 7 days</p>
+            </div>
+            <button class="text-action" type="button" data-screen-target="loops">View all</button>
+          </div>
+          <div class="task-list" id="upcomingList"></div>
+        </section>
+      </section>
+
+      <section class="screen" id="screen-loops" data-screen="loops" aria-labelledby="loopsTitle" hidden>
+        <header class="page-header">
+          <div class="title-group">
+            <p class="eyebrow">Recurring & one-time</p>
+            <h1 id="loopsTitle">Loops</h1>
+            <p class="page-subtitle">Everything you want future-you to remember.</p>
+          </div>
+          <button class="button button-primary desktop-header-action" type="button" data-add-loop>
+            <span aria-hidden="true">＋</span> Add loop
+          </button>
+        </header>
+
+        <div class="mobile-primary-action">
+          <button class="button button-primary button-block" type="button" data-add-loop>
+            <span aria-hidden="true">＋</span> Add loop
+          </button>
+        </div>
+
+        <div class="toolbar" aria-label="Loop filters">
+          <label class="search-field" for="loopSearch">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="loopSearch" type="search" placeholder="Search loops" autocomplete="off">
+          </label>
+          <div class="segmented" role="group" aria-label="Filter loops">
+            <button class="segment active" type="button" data-loop-filter="active" aria-pressed="true">Active</button>
+            <button class="segment" type="button" data-loop-filter="all" aria-pressed="false">All</button>
+          </div>
+        </div>
+
+        <div class="task-list" id="allLoopsList"></div>
+      </section>
+
+      <section class="screen" id="screen-history" data-screen="history" aria-labelledby="historyTitle" hidden>
+        <header class="page-header">
+          <div class="title-group">
+            <p class="eyebrow">Completed</p>
+            <h1 id="historyTitle">History</h1>
+            <p class="page-subtitle">A quiet record of what you’ve handled.</p>
+          </div>
+        </header>
+
+        <div class="history-summary" id="historySummary" aria-live="polite"></div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+
+      <section class="screen settings-screen" id="screen-settings" data-screen="settings" aria-labelledby="settingsTitle" hidden>
+        <header class="page-header compact-header">
+          <div class="title-group">
+            <p class="eyebrow">Preferences & data</p>
+            <h1 id="settingsTitle">Settings</h1>
+            <p class="page-subtitle">Keep Again comfortable and portable.</p>
+          </div>
+        </header>
+
+        <div class="settings-groups">
+          <section class="settings-group" aria-labelledby="appearanceGroup">
+            <h2 id="appearanceGroup">Preferences</h2>
+            <button class="settings-row" type="button" id="appearanceRow">
+              <span class="settings-row-main">
+                <span class="settings-icon" aria-hidden="true">◐</span>
+                <span><strong>Appearance</strong><small>Light, dark or system</small></span>
+              </span>
+              <span class="settings-value" id="appearanceValue">System</span>
+            </button>
+            <button class="settings-row" type="button" id="weekStartRow">
+              <span class="settings-row-main">
+                <span class="settings-icon" aria-hidden="true">▦</span>
+                <span><strong>Week starts</strong><small>Used for weekly context</small></span>
+              </span>
+              <span class="settings-value" id="weekStartValue">Monday</span>
+            </button>
+          </section>
+
+          <section class="settings-group" aria-labelledby="appGroup">
+            <h2 id="appGroup">App</h2>
+            <button class="settings-row" type="button" id="installRow">
+              <span class="settings-row-main">
+                <span class="settings-icon" aria-hidden="true">⇩</span>
+                <span><strong>Install Again</strong><small>Add it to your Home Screen</small></span>
+              </span>
+              <span class="row-chevron" aria-hidden="true">›</span>
+            </button>
+            <div class="settings-row static-row">
+              <span class="settings-row-main">
+                <span class="settings-icon" aria-hidden="true">⌁</span>
+                <span><strong>Offline status</strong><small>Your loops work without a connection</small></span>
+              </span>
+              <span class="status-dot-label"><span class="status-dot" aria-hidden="true"></span><span id="offlineStatusText">Ready</span></span>
+            </div>
+          </section>
+
+          <section class="settings-group" aria-labelledby="dataGroup">
+            <h2 id="dataGroup">Data</h2>
+            <button class="settings-row" type="button" id="exportRow">
+              <span class="settings-row-main">
+                <span class="settings-icon" aria-hidden="true">↑</span>
+                <span><strong>Export backup</strong><small>Download a portable JSON file</small></span>
+              </span>
+              <span class="row-chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="settings-row" type="button" id="importRow">
+              <span class="settings-row-main">
+                <span class="settings-icon" aria-hidden="true">↓</span>
+                <span><strong>Restore backup</strong><small>Import an Again backup</small></span>
+              </span>
+              <span class="row-chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="settings-row danger-row" type="button" id="resetRow">
+              <span class="settings-row-main">
+                <span class="settings-icon" aria-hidden="true">×</span>
+                <span><strong>Reset all data</strong><small>Delete loops and history on this device</small></span>
+              </span>
+              <span class="row-chevron" aria-hidden="true">›</span>
+            </button>
+          </section>
+
+          <section class="settings-group" aria-labelledby="aboutGroup">
+            <h2 id="aboutGroup">About</h2>
+            <div class="settings-row static-row">
+              <span class="settings-row-main">
+                <span class="settings-icon" aria-hidden="true">↻</span>
+                <span><strong>Again</strong><small>Offline-first recurring task tracker</small></span>
+              </span>
+              <span class="settings-value">v1.0.0</span>
+            </div>
+            <div class="settings-row static-row">
+              <span class="settings-row-main">
+                <span class="settings-icon" aria-hidden="true">•</span>
+                <span><strong>Built by rksaa</strong><small>Your data stays on this device unless you export it.</small></span>
+              </span>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="Primary navigation">
+      <button class="bottom-nav-item active" type="button" data-screen-target="today" aria-current="page">
+        <span class="bottom-nav-icon" aria-hidden="true">☀</span><span>Today</span>
+      </button>
+      <button class="bottom-nav-item" type="button" data-screen-target="loops">
+        <span class="bottom-nav-icon" aria-hidden="true">↻</span><span>Loops</span>
+      </button>
+      <button class="bottom-nav-item" type="button" data-screen-target="history">
+        <span class="bottom-nav-icon" aria-hidden="true">✓</span><span>History</span>
+      </button>
+      <button class="bottom-nav-item" type="button" data-screen-target="settings">
+        <span class="bottom-nav-icon" aria-hidden="true">⚙</span><span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <dialog class="app-dialog" id="loopDialog" aria-labelledby="loopDialogTitle">
+    <form class="dialog-card" id="loopForm" method="dialog" novalidate>
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow" id="loopDialogEyebrow">New reminder</p>
+          <h2 id="loopDialogTitle">Add loop</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog="loopDialog" aria-label="Close">×</button>
+      </div>
+
+      <div class="dialog-body">
+        <input type="hidden" id="loopId">
+        <div class="field-group">
+          <label for="loopTitle">What should come back?</label>
+          <input id="loopTitle" name="title" type="text" maxlength="80" placeholder="e.g. Change bed sheets" autocomplete="off" required>
+          <p class="field-error" id="titleError" role="alert"></p>
+        </div>
+
+        <div class="form-grid two-col">
+          <div class="field-group">
+            <label for="loopDue">Next due</label>
+            <div class="native-date-wrap">
+              <input id="loopDue" name="due" type="date" required>
+            </div>
+            <p class="field-error" id="dueError" role="alert"></p>
+          </div>
+          <div class="field-group">
+            <label for="loopRepeat">Repeats</label>
+            <select id="loopRepeat" name="repeat">
+              <option value="none">Does not repeat</option>
+              <option value="daily">Every day</option>
+              <option value="weekly">Every week</option>
+              <option value="monthly">Every month</option>
+              <option value="custom">Custom interval</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group custom-repeat-field" id="customRepeatField" hidden>
+          <label for="loopInterval">Repeat every</label>
+          <div class="inline-number-control">
+            <input id="loopInterval" name="interval" type="number" inputmode="numeric" min="2" max="365" value="14">
+            <span>days</span>
+          </div>
+          <p class="field-error" id="intervalError" role="alert"></p>
+        </div>
+
+        <div class="field-group">
+          <label for="loopNote">Note <span class="optional-label">Optional</span></label>
+          <textarea id="loopNote" name="note" rows="3" maxlength="240" placeholder="Anything future-you should know"></textarea>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button class="button button-secondary" type="button" data-close-dialog="loopDialog">Cancel</button>
+        <button class="button button-primary" type="submit" id="saveLoopButton">Save loop</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="app-dialog action-dialog" id="actionDialog" aria-labelledby="actionDialogTitle">
+    <div class="dialog-card compact-dialog-card">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Loop options</p>
+          <h2 id="actionDialogTitle">Manage loop</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog="actionDialog" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body action-stack">
+        <button class="action-row" type="button" id="editAction"><span>Edit details</span><span aria-hidden="true">›</span></button>
+        <button class="action-row" type="button" id="reopenAction" hidden><span>Reopen loop</span><span aria-hidden="true">›</span></button>
+        <button class="action-row" type="button" id="tomorrowAction"><span>Move to tomorrow</span><span aria-hidden="true">›</span></button>
+        <button class="action-row" type="button" id="nextWeekAction"><span>Move one week</span><span aria-hidden="true">›</span></button>
+        <button class="action-row danger-action" type="button" id="deleteAction"><span>Delete loop</span><span aria-hidden="true">›</span></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="app-dialog" id="choiceDialog" aria-labelledby="choiceDialogTitle">
+    <div class="dialog-card compact-dialog-card">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow" id="choiceDialogEyebrow">Preference</p>
+          <h2 id="choiceDialogTitle">Choose</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog="choiceDialog" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body" id="choiceDialogBody"></div>
+    </div>
+  </dialog>
+
+  <dialog class="app-dialog" id="confirmDialog" aria-labelledby="confirmDialogTitle">
+    <div class="dialog-card compact-dialog-card">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Please confirm</p>
+          <h2 id="confirmDialogTitle">Reset all data?</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog="confirmDialog" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body">
+        <p class="confirm-copy">This permanently removes your loops and completion history from this device. Export a backup first if you may want them later.</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-secondary" type="button" data-close-dialog="confirmDialog">Cancel</button>
+        <button class="button button-danger" type="button" id="confirmResetButton">Reset everything</button>
+      </div>
+    </div>
+  </dialog>
+
+  <input id="importFileInput" class="visually-hidden" type="file" accept="application/json,.json">
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
